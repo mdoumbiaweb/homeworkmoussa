@@ -1,0 +1,27 @@
+{% extends 'base_progressus.html.twig' %}
+
+{% block title %}Nos boissons | Cola &amp; Gingembre{% endblock %}
+
+{% block body %}
+    <div class="container shop-content">
+        <h1>Nos boissons</h1>
+        <p>Découvrez les deux saveurs mises à l'honneur dans notre projet.</p>
+        <div class="row">
+            <div class="col-sm-6">
+                <article class="drink-card">
+                    <i class="fa fa-glass" aria-hidden="true"></i>
+                    <h2>Cola</h2>
+                    <p>Une boisson pour les amateurs de saveur cola.</p>
+                </article>
+            </div>
+            <div class="col-sm-6">
+                <article class="drink-card">
+                    <i class="fa fa-leaf" aria-hidden="true"></i>
+                    <h2>Gingembre</h2>
+                    <p>Une boisson pour découvrir le caractère épicé du gingembre.</p>
+                </article>
+            </div>
+        </div>
+        <p class="text-muted">Catalogue de démonstration : les commandes et les paiements ne sont pas disponibles.</p>
+    </div>
+{% endblock %}

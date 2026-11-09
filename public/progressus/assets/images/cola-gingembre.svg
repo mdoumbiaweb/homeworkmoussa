@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="72" viewBox="0 0 360 72">
+  <title>Cola et Gingembre</title>
+  <rect x="2" y="2" width="68" height="68" rx="20" fill="#e8aa45"/>
+  <path d="M25 21h22l-3 32H28z" fill="#4a251c"/>
+  <path d="M24 20h24" stroke="#fff4dd" stroke-width="4" stroke-linecap="round"/>
+  <path d="M37 20l5-11h10" fill="none" stroke="#fff4dd" stroke-width="3" stroke-linecap="round"/>
+  <path d="M43 40c7-15 17-11 17-11s0 13-17 11" fill="#42734b"/>
+  <text x="84" y="33" fill="#fff4dd" font-family="Arial, sans-serif" font-size="26" font-weight="700">COLA &amp;</text>
+  <text x="84" y="59" fill="#e8aa45" font-family="Arial, sans-serif" font-size="26" font-weight="700">GINGEMBRE</text>
+</svg>

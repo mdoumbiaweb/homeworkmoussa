@@ -1,0 +1,15 @@
+Exo 16 (Groupe) / du .html au .twig ?
+
+
+Le Template Progressus, https://www.gettemplate.com/demo/progressus/
+
+Adapté pour les vues Symfony, il est généralement le plus utilisé.
+
+- CSS / JavaS
+- Navigation
+- Droit (User / Admin)
+
+Convertissez ce template en respectant les principes de vue Twig (objet)
+sur l'exercice 10.
+
+Faire le travail dans une branche (Progressus).

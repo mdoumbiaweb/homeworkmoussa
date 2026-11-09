@@ -1,0 +1,22 @@
+{% extends 'base_progressus.html.twig' %}
+
+{% block title %}Accueil | Cola &amp; Gingembre{% endblock %}
+
+{% block body %}
+    <header id="head">
+        <div class="container">
+            <h1 class="lead">Cola &amp; Gingembre</h1>
+            <p class="tagline">Le plaisir du cola, le caractère du gingembre.</p>
+            <a class="btn shop-button btn-lg" href="{{ path('app_drinks') }}">Découvrir nos boissons</a>
+        </div>
+    </header>
+
+    <section id="presentation" class="container text-center top-space">
+        <h2 class="thin">Deux saveurs à découvrir</h2>
+        <p class="text-muted">
+            Explorez notre sélection de boissons au cola et au gingembre.
+            Ce site de démonstration est réalisé avec Symfony et le thème Progressus.
+        </p>
+        <a href="{{ path('app_about') }}">À propos du projet</a>
+    </section>
+{% endblock %}

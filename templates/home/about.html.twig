@@ -1,0 +1,14 @@
+{% extends 'base_progressus.html.twig' %}
+
+{% block title %}À propos | Cola &amp; Gingembre{% endblock %}
+
+{% block body %}
+    <section class="container shop-content">
+        <h1>À propos</h1>
+        <h2>Le projet Cola &amp; Gingembre</h2>
+        <p>Ce site présente un projet de boutique de boissons au cola et au gingembre.</p>
+        <p>Il est réalisé dans le cadre de l'exercice 16 : adapter le thème HTML Progressus en vues Twig avec Symfony.</p>
+        <p>Les pages partagent une même base pour le logo, les styles, le menu et le pied de page.</p>
+        <a class="btn shop-button" href="{{ path('app_drinks') }}">Voir nos boissons</a>
+    </section>
+{% endblock %}
