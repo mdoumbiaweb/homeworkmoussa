@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Membres{% endblock %}
+
+{% block body %}
+<main>
+    <h1>Membres</h1>
+
+    <form method="get" action="{{ path('app_membre') }}">
+        <label for="propriete">Choisir une propriété à afficher</label>
+        <select id="propriete" name="propriete">
+            {% for cle, libelle in proprietes %}
+                <option value="{{ cle }}" {% if cle == propriete %}selected{% endif %}>{{ libelle }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Afficher</button>
+    </form>
+
+    {% if membres is empty %}
+        <p>Aucun membre n’est enregistré pour le moment.</p>
+    {% else %}
+        <table>
+            <caption>Valeur de la propriété choisie pour chaque membre</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Membre</th>
+                    <th scope="col">{{ proprietes[propriete] }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for membre in membres %}
+                    <tr>
+                        <td>{{ membre.prenom }} {{ membre.nom }}</td>
+                        <td>
+                            {% if propriete == 'nom' %}
+                                {{ membre.nom }}
+                            {% elseif propriete == 'prenom' %}
+                                {{ membre.prenom }}
+                            {% elseif propriete == 'fontion' %}
+                                {{ membre.fontion }}
+                            {% else %}
+                                {{ membre.dateemploi }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</main>
+{% endblock %}
