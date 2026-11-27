@@ -1,17 +1,26 @@
+
 {% extends 'base.html.twig' %}
-{% block title %}Utilisateurs{% endblock %}
+
+{% block title %}Liste des utilisateurs{% endblock %}
+
 {% block body %}
+
 <main>
-    <h1>Utilisateurs</h1>
+    <h1>Liste des utilisateurs</h1>
+
     {% if utilisateurs is empty %}
-        <p>Aucun utilisateur n’est enregistré pour le moment.</p>
+
+        <p>Aucun utilisateur n'est enregistré pour le moment.</p>
+
     {% else %}
+
         <table>
             <caption>Liste des utilisateurs</caption>
+
             <thead>
                 <tr>
-                    <th scope="col">Noms</th>
-                    <th scope="col">Prénoms</th>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Prénom</th>
                     <th scope="col">Date de naissance</th>
                     <th scope="col">Genre</th>
                     <th scope="col">Adresse</th>
@@ -20,11 +29,15 @@
                     <th scope="col">Login</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for utilisateur in utilisateurs %}
+
                     <tr>
                         <td>{{ utilisateur.noms|default('Non renseigné') }}</td>
+
                         <td>{{ utilisateur.prenom|default('Non renseigné') }}</td>
+
                         <td>
                             {% if utilisateur.dateNaissance %}
                                 {{ utilisateur.dateNaissance|date('d/m/Y') }}
@@ -32,15 +45,24 @@
                                 Non renseignée
                             {% endif %}
                         </td>
+
                         <td>{{ utilisateur.genre|default('Non renseigné') }}</td>
+
                         <td>{{ utilisateur.adresse|default('Non renseignée') }}</td>
+
                         <td>{{ utilisateur.telephone|default('Non renseigné') }}</td>
+
                         <td>{{ utilisateur.email|default('Non renseigné') }}</td>
+
                         <td>{{ utilisateur.login|default('Non renseigné') }}</td>
                     </tr>
+
                 {% endfor %}
             </tbody>
         </table>
+
     {% endif %}
+
 </main>
+
 {% endblock %}

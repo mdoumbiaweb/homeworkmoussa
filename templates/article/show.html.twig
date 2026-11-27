@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ article.titre }}{% endblock %}
+{% block body %}
+<main>
+    <h1>{{ article.titre }}</h1>
+    <p>Date de publication : {{ article.datePublication|date('d/m/Y') }}</p>
+    <p>Catégorie : {{ article.categorie }}</p>
+    <p>
+        Auteur :
+        {% if article.auteur %}
+            {{ article.auteur.prenom }} {{ article.auteur.noms }}
+        {% else %}
+            non renseigné
+        {% endif %}
+    </p>
+    <p>Prix : {{ article.prix|number_format(2, ',', ' ') }} €</p>
+    <h2>Résumé</h2>
+    <p>{{ article.resume }}</p>
+    <h2>Commentaire</h2>
+    <p>{{ article.commentaire }}</p>
+    <p><a href="{{ path('app_article') }}">Retour à la liste des articles</a></p>
+</main>
+{% endblock %}
