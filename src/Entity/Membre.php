@@ -66,6 +66,18 @@ class Membre
         return $this;
     }
 
+    public function getFonction(): ?string
+    {
+        return $this->fontion;
+    }
+
+    public function setFonction(string $fonction): static
+    {
+        $this->fontion = $fonction;
+
+        return $this;
+    }
+
     public function getDateemploi(): ?string
     {
         return $this->dateemploi;

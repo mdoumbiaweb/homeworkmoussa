@@ -3,17 +3,22 @@
 namespace App\Controller;
 
 use App\Entity\Article;
+use App\Entity\Utilisateur;
 use App\Repository\ArticleRepository;
+use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+#[Route('/articles')]
 final class ArticleController extends AbstractController
 {
-    // Afficher la liste des articles
-    #[Route('/article', name: 'app_article', methods: ['GET'])]
+    // 1 - Afficher la liste des articles
+    #[Route(name: 'article_index', methods: ['GET'])]
     public function index(ArticleRepository $articleRepository): Response
     {
         return $this->render('article/index.html.twig', [
@@ -21,58 +26,120 @@ final class ArticleController extends AbstractController
         ]);
     }
 
-    // Créer un article avec des données prédéfinies
-    #[Route('/article/nouveau', name: 'app_article_new', methods: ['GET'])]
-    public function new(EntityManagerInterface $entityManager): Response
-    {
+    // 2 - Créer un article sans formulaire
+    #[Route('/creation', name: 'article_enregistrement', methods: ['GET'])]
+    public function nouveau(
+        EntityManagerInterface $manager,
+        UtilisateurRepository $utilisateurRepository
+    ): Response {
+
         $article = new Article();
+
+        // Récupérer un utilisateur existant dans la base de données
+        $auteur = $utilisateurRepository->findOneBy([]);
+
+        if (!$auteur) {
+            throw $this->createNotFoundException(
+                'Aucun utilisateur n’est enregistré dans la base de données.'
+            );
+        }
 
         $article->setTitre('Le développement web avec Symfony');
         $article->setCategorie('Informatique');
-        $article->setDate(new \DateTime());
-        $article->setAuteur('Jean Dupont');
-        $article->setPrix(25.50);
-        $article->setResume('Un article pour découvrir le framework Symfony.');
-        $article->setCommentaire('Un excellent article pour les développeurs.');
+        $article->setDatePublication(new \DateTimeImmutable());
+        $article->setAuteur($auteur);
+        $article->setPrix('25.50');
+        $article->setResume('Un article pour découvrir Symfony.');
+        $article->setImage('article.jpg');
+        $article->setCommentaire('Un excellent article.');
 
-        $entityManager->persist($article);
-        $entityManager->flush();
-
-        return $this->redirectToRoute('app_article');
-    }
-
-    // Créer un article à partir d'un formulaire
-    #[Route('/enregistrement2', name: 'article_enregistrement2', methods: ['GET', 'POST'])]
-    public function new2(Request $request, EntityManagerInterface $manager): Response
-    {
-        $article = new Article();
-
-        $form = $this->createFormBuilder($article)
-            ->add('titre')
-            ->add('categorie')
-            ->add('date')
-            ->add('auteur')
-            ->add('prix')
-            ->add('resume')
-            ->add('commentaire')
-            ->getForm();
-
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $manager->persist($article);
-            $manager->flush();
-
-            return $this->redirectToRoute('app_article');
-        }
+        $manager->persist($article);
+        $manager->flush();
 
         return $this->render('article/nouveau.html.twig', [
+            'article' => $article,
+        ]);
+    }
+
+    // 3 - Créer un article avec un formulaire
+    #[Route('/creation2', name: 'article_enregistrement2', methods: ['GET', 'POST'])]
+    public function creattion(
+        Request $request,
+        EntityManagerInterface $manager
+    ): Response {
+
+        // Créer une nouvelle instance de l'entité Article
+        $article = new Article();
+
+        // Construire le formulaire
+        $form = $this->createFormBuilder($article)
+
+            ->add('titre')
+
+            ->add('categorie')
+
+            ->add('datePublication', DateType::class, [
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+            ])
+
+            ->add('auteur', EntityType::class, [
+                'class' => Utilisateur::class,
+                'choice_label' => function (Utilisateur $utilisateur) {
+                    if (method_exists($utilisateur, 'getPrenom') &&
+                        method_exists($utilisateur, 'getNoms')) {
+                        return $utilisateur->getPrenom() . ' ' . $utilisateur->getNoms();
+                    }
+
+                    if (method_exists($utilisateur, 'getNom')) {
+                        return $utilisateur->getNom();
+                    }
+
+                    return 'Utilisateur #' . $utilisateur->getId();
+                },
+                'placeholder' => 'Choisir un auteur',
+                'required' => false,
+            ])
+
+            ->add('prix')
+
+            ->add('resume')
+
+            ->add('image')
+
+            ->add('commentaire')
+
+            ->getForm();
+
+        // Traiter les données envoyées par le formulaire
+        $form->handleRequest($request);
+
+        // Vérifier que le formulaire a été envoyé et qu'il est valide
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            // Préparer l'enregistrement de l'article
+            $manager->persist($article);
+
+            // Enregistrer l'article dans la base de données
+            $manager->flush();
+
+            // Rediriger vers la liste des articles
+            return $this->redirectToRoute(
+                'article_index',
+                [],
+                Response::HTTP_SEE_OTHER
+            );
+        }
+
+        // Afficher le formulaire
+        return $this->render('article/nouveau.html.twig', [
+            'article' => $article,
             'form' => $form->createView(),
         ]);
     }
 
-    // Afficher un article à partir de son identifiant
-    #[Route('/article/{id}', name: 'article_affichage', methods: ['GET'], requirements: ['id' => '\d+'])]
+    // 4 - Afficher les détails d'un article
+    #[Route('/{id}', name: 'article_affichage', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(Article $article): Response
     {
         return $this->render('article/affichage.html.twig', [

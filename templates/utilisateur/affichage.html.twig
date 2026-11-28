@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ utilisateur.prenom }} {{ utilisateur.noms }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ utilisateur.prenom }} {{ utilisateur.noms }}</h1>
+
+    <p>Nom : {{ utilisateur.noms|default('Non renseigné') }}</p>
+    <p>Prénom : {{ utilisateur.prenom|default('Non renseigné') }}</p>
+    <p>
+        Date de naissance :
+        {{ utilisateur.dateNaissance ? utilisateur.dateNaissance|date('d/m/Y') : 'Non renseignée' }}
+    </p>
+    <p>Genre : {{ utilisateur.genre|default('Non renseigné') }}</p>
+    <p>Adresse : {{ utilisateur.adresse|default('Non renseignée') }}</p>
+    <p>Téléphone : {{ utilisateur.telephone|default('Non renseigné') }}</p>
+    <p>Adresse électronique : {{ utilisateur.email|default('Non renseignée') }}</p>
+    <p>Identifiant : {{ utilisateur.login|default('Non renseigné') }}</p>
+
+    <p>
+        <a href="{{ path('app_utilisateur') }}">
+            Retour à la liste des utilisateurs
+        </a>
+    </p>
+</main>
+{% endblock %}

@@ -8,6 +8,10 @@
 <main>
     <h1>Liste des membres</h1>
 
+    <p>
+        <a href="{{ path('membre_creation') }}">Ajouter un membre</a>
+    </p>
+
     <form method="get" action="{{ path('app_membre') }}">
 
         <label for="propriete">Choisir une propriété à afficher :</label>
@@ -37,6 +41,7 @@
                 <tr>
                     <th scope="col">Membre</th>
                     <th scope="col">{{ proprietes[propriete] }}</th>
+                    <th scope="col">Détail</th>
                 </tr>
             </thead>
 
@@ -64,6 +69,12 @@
                                 {{ membre.dateemploi|date('d/m/Y') }}
 
                             {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{{ path('membre_affichage', {id: membre.id}) }}">
+                                Voir le membre
+                            </a>
                         </td>
                     </tr>
 

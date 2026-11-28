@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter un utilisateur{% endblock %}
+
+{% block body %}
+<main>
+    <h1>Ajouter un utilisateur</h1>
+
+    {{ form_start(form) }}
+        {{ form_row(form.noms) }}
+        {{ form_row(form.prenom) }}
+        {{ form_row(form.adresse) }}
+        {{ form_row(form.dateNaissance) }}
+        {{ form_row(form.genre) }}
+        {{ form_row(form.telephone) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.login) }}
+
+        <button type="submit">Enregistrer l'utilisateur</button>
+    {{ form_end(form) }}
+
+    <p>
+        <a href="{{ path('app_utilisateur') }}">Retour à la liste des utilisateurs</a>
+    </p>
+</main>
+{% endblock %}

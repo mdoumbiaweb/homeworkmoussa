@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use App\Entity\Membre;
 use App\Repository\MembreRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,6 +38,39 @@ final class MembreController extends AbstractController
             'membres' => $membreRepository->findAll(),
             'propriete' => $propriete,
             'proprietes' => $proprietes,
+        ]);
+    }
+
+    #[Route('/membre/creation', name: 'membre_creation', methods: ['GET', 'POST'])]
+    public function create(Request $request, EntityManagerInterface $manager): Response
+    {
+        $membre = new Membre();
+        $form = $this->createFormBuilder($membre)
+            ->add('nom')
+            ->add('prenom')
+            ->add('fonction')
+            ->add('dateemploi')
+            ->getForm();
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $manager->persist($membre);
+            $manager->flush();
+
+            return $this->redirectToRoute('app_membre', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('membre/nouveau.html.twig', [
+            'form' => $form,
+        ]);
+    }
+
+    #[Route('/membre/{id}', name: 'membre_affichage', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function show(Membre $membre): Response
+    {
+        return $this->render('membre/affichage.html.twig', [
+            'membre' => $membre,
         ]);
     }
 }

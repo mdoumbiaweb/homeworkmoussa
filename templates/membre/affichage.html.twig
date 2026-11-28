@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ membre.prenom }} {{ membre.nom }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ membre.prenom }} {{ membre.nom }}</h1>
+
+    <p>Nom : {{ membre.nom|default('Non renseigné') }}</p>
+    <p>Prénom : {{ membre.prenom|default('Non renseigné') }}</p>
+    <p>Fonction : {{ membre.fonction|default('Non renseignée') }}</p>
+    <p>Date d'emploi : {{ membre.dateemploi ? membre.dateemploi|date('d/m/Y') : 'Non renseignée' }}</p>
+
+    <p>
+        <a href="{{ path('app_membre') }}">
+            Retour à la liste des membres
+        </a>
+    </p>
+</main>
+{% endblock %}

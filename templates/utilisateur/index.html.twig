@@ -8,6 +8,10 @@
 <main>
     <h1>Liste des utilisateurs</h1>
 
+    <p>
+        <a href="{{ path('utilisateur_creation') }}">Ajouter un utilisateur</a>
+    </p>
+
     {% if utilisateurs is empty %}
 
         <p>Aucun utilisateur n'est enregistré pour le moment.</p>
@@ -27,6 +31,7 @@
                     <th scope="col">Téléphone</th>
                     <th scope="col">Email</th>
                     <th scope="col">Login</th>
+                    <th scope="col">Détail</th>
                 </tr>
             </thead>
 
@@ -55,6 +60,12 @@
                         <td>{{ utilisateur.email|default('Non renseigné') }}</td>
 
                         <td>{{ utilisateur.login|default('Non renseigné') }}</td>
+
+                        <td>
+                            <a href="{{ path('utilisateur_affichage', {id: utilisateur.id}) }}">
+                                Voir l'utilisateur
+                            </a>
+                        </td>
                     </tr>
 
                 {% endfor %}

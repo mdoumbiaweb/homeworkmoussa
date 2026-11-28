@@ -41,13 +41,19 @@
                     <tr>
                         <td>{{ article.titre }}</td>
 
-                        <td>{{ article.date|date('d/m/Y') }}</td>
+                        <td>
+                            {{ article.datePublication ? article.datePublication|date('d/m/Y') : '' }}
+                        </td>
 
                         <td>{{ article.categorie }}</td>
 
-                        <td>{{ article.auteur }}</td>
+                        <td>
+                            {{ article.auteur ? article.auteur.nom : '' }}
+                        </td>
 
-                        <td>{{ article.prix|number_format(2, ',', ' ') }} €</td>
+                        <td>
+                            {{ article.prix|number_format(2, ',', ' ') }} €
+                        </td>
 
                         <td>{{ article.resume }}</td>
 
