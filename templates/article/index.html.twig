@@ -13,6 +13,7 @@
             Ajouter un article
         </a>
     </p>
+    <p><a href="{{ path('categorie_affichage') }}">Gérer les catégories</a></p>
 
     {% if articles is empty %}
 
@@ -45,10 +46,10 @@
                             {{ article.datePublication ? article.datePublication|date('d/m/Y') : '' }}
                         </td>
 
-                        <td>{{ article.categorie }}</td>
+                        <td>{{ article.categorie ? article.categorie.titre : '' }}</td>
 
                         <td>
-                            {{ article.auteur ? article.auteur.nom : '' }}
+                            {{ article.auteur ? article.auteur.noms : '' }}
                         </td>
 
                         <td>

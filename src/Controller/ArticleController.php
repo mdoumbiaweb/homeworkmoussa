@@ -3,9 +3,11 @@
 namespace App\Controller;
 
 use App\Entity\Article;
+use App\Entity\Categorie;
 use App\Entity\Utilisateur;
 use App\Repository\ArticleRepository;
 use App\Repository\UtilisateurRepository;
+use App\Repository\CategorieRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
@@ -30,7 +32,8 @@ final class ArticleController extends AbstractController
     #[Route('/creation', name: 'article_enregistrement', methods: ['GET'])]
     public function nouveau(
         EntityManagerInterface $manager,
-        UtilisateurRepository $utilisateurRepository
+        UtilisateurRepository $utilisateurRepository,
+        CategorieRepository $categorieRepository
     ): Response {
 
         $article = new Article();
@@ -44,8 +47,16 @@ final class ArticleController extends AbstractController
             );
         }
 
+        $categorie = $categorieRepository->findOneBy([]);
+
+        if (!$categorie) {
+            throw $this->createNotFoundException(
+                'Aucune catégorie n’est enregistrée dans la base de données.'
+            );
+        }
+
         $article->setTitre('Le développement web avec Symfony');
-        $article->setCategorie('Informatique');
+        $article->setCategorie($categorie);
         $article->setDatePublication(new \DateTimeImmutable());
         $article->setAuteur($auteur);
         $article->setPrix('25.50');
@@ -56,9 +67,7 @@ final class ArticleController extends AbstractController
         $manager->persist($article);
         $manager->flush();
 
-        return $this->render('article/nouveau.html.twig', [
-            'article' => $article,
-        ]);
+        return $this->redirectToRoute('article_affichage', ['id' => $article->getId()]);
     }
 
     // 3 - Créer un article avec un formulaire
@@ -76,7 +85,11 @@ final class ArticleController extends AbstractController
 
             ->add('titre')
 
-            ->add('categorie')
+            ->add('categorie', EntityType::class, [
+                'class' => Categorie::class,
+                'choice_label' => 'titre',
+                'placeholder' => 'Choisir une catégorie',
+            ])
 
             ->add('datePublication', DateType::class, [
                 'widget' => 'single_text',
@@ -132,7 +145,7 @@ final class ArticleController extends AbstractController
         }
 
         // Afficher le formulaire
-        return $this->render('article/nouveau.html.twig', [
+        return $this->render('article/NOUVEAU.HTML.twig', [
             'article' => $article,
             'form' => $form->createView(),
         ]);
@@ -142,7 +155,7 @@ final class ArticleController extends AbstractController
     #[Route('/{id}', name: 'article_affichage', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(Article $article): Response
     {
-        return $this->render('article/affichage.html.twig', [
+        return $this->render('article/AFFICHAGE.html.twig', [
             'article' => $article,
         ]);
     }

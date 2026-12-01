@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ titre }}</h1>
+    {{ form_start(form) }}
+        {{ form_row(form.titre) }}
+        {{ form_row(form.description) }}
+        <button type="submit">Enregistrer</button>
+    {{ form_end(form) }}
+    <p><a href="{{ path('categorie_affichage') }}">Retour à la liste des catégories</a></p>
+</main>
+{% endblock %}

@@ -1,6 +1,8 @@
 <?php
 namespace App\Form;
 use App\Entity\Article;
+use App\Entity\Categorie;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
@@ -26,9 +28,12 @@ class ArticleType extends AbstractType
                 'input' => 'datetime_immutable',
                 'constraints' => [new NotBlank()],
             ])
-            ->add('categorie', TextType::class, [
+            ->add('categorie', EntityType::class, [
                 'label' => 'Catégorie',
-                'constraints' => [new NotBlank(), new Length(max: 255)],
+                'class' => Categorie::class,
+                'choice_label' => 'titre',
+                'placeholder' => 'Choisir une catégorie',
+                'constraints' => [new NotBlank()],
             ])
             ->add('prix', MoneyType::class, [
                 'label' => 'Prix',

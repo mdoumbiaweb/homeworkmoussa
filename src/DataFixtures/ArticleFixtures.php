@@ -3,6 +3,7 @@
 namespace App\DataFixtures;
 
 use App\Entity\Article;
+use App\Entity\Categorie;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -13,6 +14,14 @@ class ArticleFixtures extends Fixture implements FixtureGroupInterface
     public function load(ObjectManager $manager): void
     {
         $faker = Factory::create('fr_FR');
+
+        $categories = [];
+        foreach (['Actualité', 'Conseils', 'Formation'] as $titre) {
+            $categorie = new Categorie();
+            $categorie->setTitre($titre);
+            $manager->persist($categorie);
+            $categories[] = $categorie;
+        }
 
         $resumes = [
             'Cet article présente les nouvelles tendances du développement web et les outils utilisés par les développeurs.',
@@ -52,13 +61,7 @@ class ArticleFixtures extends Fixture implements FixtureGroupInterface
                 )
             );
 
-            $article->setCategorie(
-                $faker->randomElement([
-                    'Actualité',
-                    'Conseils',
-                    'Formation'
-                ])
-            );
+            $article->setCategorie($faker->randomElement($categories));
 
             $article->setPrix(
                 number_format(

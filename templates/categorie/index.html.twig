@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des catégories{% endblock %}
+
+{% block body %}
+<main>
+    <h1>Liste des catégories</h1>
+    <p><a href="{{ path('categorie_ajouter') }}">Ajouter une catégorie</a></p>
+
+    {% if categories is empty %}
+        <p>Aucune catégorie n'est enregistrée pour le moment.</p>
+    {% else %}
+        <ul>
+            {% for categorie in categories %}
+                <li>
+                    {{ categorie.titre }}
+                    {% if categorie.description %} — {{ categorie.description }}{% endif %}
+                    <a href="{{ path('categorie_editer', {id: categorie.id}) }}">Modifier</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <p><a href="{{ path('article_index') }}">Retour aux articles</a></p>
+</main>
+{% endblock %}

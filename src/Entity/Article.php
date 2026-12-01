@@ -20,8 +20,9 @@ class Article
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     private ?\DateTimeImmutable $datePublication = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $categorie = null;
+    #[ORM\ManyToOne(inversedBy: 'articles')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Categorie $categorie = null;
 
     #[ORM\ManyToOne(targetEntity: Utilisateur::class)]
     private ?Utilisateur $auteur = null;
@@ -67,14 +68,25 @@ class Article
         return $this;
     }
 
-    public function getCategorie(): ?string
+    public function getCategorie(): ?Categorie
     {
         return $this->categorie;
     }
 
-    public function setCategorie(string $categorie): static
+    public function setCategorie(?Categorie $categorie): static
     {
+        if ($this->categorie === $categorie) {
+            return $this;
+        }
+
+        $ancienneCategorie = $this->categorie;
         $this->categorie = $categorie;
+        if ($ancienneCategorie !== null) {
+            $ancienneCategorie->removeArticle($this);
+        }
+        if ($categorie !== null) {
+            $categorie->addArticle($this);
+        }
 
         return $this;
     }
