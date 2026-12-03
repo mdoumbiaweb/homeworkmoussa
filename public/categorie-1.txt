@@ -1,0 +1,21 @@
+TAF
+1) Entity Categorie:
+    ok
+2) Mettre en place le controllers categorieController 
+3) Mettre en place les Methods:
+    - pour mieux comprendre la gestion de CRUD, le mieux est de demarrer avec l'écriture manuelle,
+    - On n'a pas encore vu le formType, je ne sais pas si vous comprenez,
+    - Quand vous utiliser le make:crud, utilisez pour le moment le Formulaire de FormBuilder.
+
+3) Relation Article - categorie
+    A) dans Article:
+        -suppresion de proprieté Categorie, 
+        -suppression des Getters & setters
+
+    B) A partir d'Article:
+        - proprieté categorie = OK
+        - relation OneToMany = OK 
+
+4) Menu categorie 
+    - il n'est Pas fait
+    - manque de Structure de base (base.html.twig)
