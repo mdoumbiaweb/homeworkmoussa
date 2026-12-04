@@ -32,7 +32,8 @@
                     <th>Auteur</th>
                     <th>Prix</th>
                     <th>Résumé</th>
-                    <th>Commentaire</th>
+                    <th>Nombre de commentaires</th>
+
                     <th>Détail</th>
                 </tr>
             </thead>
@@ -58,8 +59,7 @@
 
                         <td>{{ article.resume }}</td>
 
-                        <td>{{ article.commentaire }}</td>
-
+<td>{{ article.commentaires|length }}</td>
                         <td>
                             <a href="{{ path('article_affichage', {id: article.id}) }}">
                                 Voir l'article

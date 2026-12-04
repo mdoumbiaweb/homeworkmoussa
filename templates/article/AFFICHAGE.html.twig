@@ -31,9 +31,22 @@
 
     <h2>Résumé</h2>
     <p>{{ article.resume }}</p>
+<h2>Commentaires</h2>
+{% for commentaire in article.commentaires %}
+    <p>
+        <strong>{{ commentaire.auteur }}</strong>
+        — {{ commentaire.DATE ? commentaire.DATE|date('d/m/Y') : 'Date inconnue' }}
+    </p>
+    <p>{{ commentaire.CONTENU }}</p>
+{% else %}
+    <p>Aucun commentaire pour cet article.</p>
+{% endfor %}
 
-    <h2>Commentaire</h2>
-    <p>{{ article.commentaire }}</p>
+<h2>Ajouter un commentaire</h2>
+{{ form_start(formulaireCommentaire) }}
+    {{ form_widget(formulaireCommentaire) }}
+    <button type="submit">Envoyer</button>
+{{ form_end(formulaireCommentaire) }}
 
     <p>
         <a href="{{ path('article_index') }}">

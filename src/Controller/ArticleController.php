@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Article;
 use App\Entity\Categorie;
+use App\Entity\Commentaire;
 use App\Entity\Utilisateur;
 use App\Repository\ArticleRepository;
 use App\Repository\UtilisateurRepository;
@@ -11,10 +12,14 @@ use App\Repository\CategorieRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[Route('/articles')]
 final class ArticleController extends AbstractController
@@ -152,11 +157,36 @@ final class ArticleController extends AbstractController
     }
 
     // 4 - Afficher les détails d'un article
-    #[Route('/{id}', name: 'article_affichage', methods: ['GET'], requirements: ['id' => '\d+'])]
-    public function show(Article $article): Response
+    #[Route('/{id}', name: 'article_affichage', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function show(Article $article, Request $request, EntityManagerInterface $manager): Response
     {
+        $commentaire = new Commentaire();
+        $formulaireCommentaire = $this->createFormBuilder($commentaire)
+            ->add('auteur', TextType::class, [
+                'empty_data' => '',
+                'constraints' => [new NotBlank(), new Length(max: 255)],
+            ])
+            ->add('CONTENU', TextareaType::class, [
+                'label' => 'Contenu',
+                'empty_data' => '',
+                'constraints' => [new NotBlank()],
+            ])
+            ->getForm();
+
+        $formulaireCommentaire->handleRequest($request);
+
+        if ($formulaireCommentaire->isSubmitted() && $formulaireCommentaire->isValid()) {
+            $commentaire->setArticle($article);
+            $commentaire->setDATE(new \DateTimeImmutable());
+            $manager->persist($commentaire);
+            $manager->flush();
+
+            return $this->redirectToRoute('article_affichage', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
+        }
+
         return $this->render('article/AFFICHAGE.html.twig', [
             'article' => $article,
+            'formulaireCommentaire' => $formulaireCommentaire->createView(),
         ]);
     }
 }

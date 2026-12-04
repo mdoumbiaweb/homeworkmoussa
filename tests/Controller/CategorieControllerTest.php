@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Article;
 use App\Entity\Categorie;
+use App\Entity\Commentaire;
 use App\Entity\Utilisateur;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,6 +26,7 @@ final class CategorieControllerTest extends WebTestCase
             $manager->getClassMetadata(Categorie::class),
             $manager->getClassMetadata(Utilisateur::class),
             $manager->getClassMetadata(Article::class),
+            $manager->getClassMetadata(Commentaire::class),
         ]);
 
         $client->request('GET', '/categories/ajouter');
