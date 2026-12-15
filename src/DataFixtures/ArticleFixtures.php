@@ -4,6 +4,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Article;
 use App\Entity\Categorie;
+use App\Entity\Utilisateur;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -16,11 +17,41 @@ class ArticleFixtures extends Fixture implements FixtureGroupInterface
         $faker = Factory::create('fr_FR');
 
         $categories = [];
-        foreach (['Actualité', 'Conseils', 'Formation'] as $titre) {
+        foreach ([
+    'Actualité',
+    'Conseils',
+    'Formation',
+    'Développement web',
+    'Programmation',
+    'Sécurité',
+    'Intelligence artificielle',
+    'Réseaux',
+    'Bases de données',
+    'Design',
+] as $titre) {
+
             $categorie = new Categorie();
             $categorie->setTitre($titre);
             $manager->persist($categorie);
             $categories[] = $categorie;
+        }
+
+        $auteurs = [];
+        for ($i = 0; $i < 100; ++$i) {
+            $auteur = new Utilisateur();
+            $auteur->setNoms($faker->lastName());
+            $auteur->setPrenom($faker->firstName());
+            $auteur->setAdresse($faker->address());
+            $auteur->setDateNaissance(
+                \DateTimeImmutable::createFromMutable($faker->dateTimeBetween('-80 years', '-18 years'))
+            );
+            $auteur->setGenre($faker->randomElement(['Femme', 'Homme']));
+            $auteur->setTelephone($faker->phoneNumber());
+            $auteur->setEmail($faker->unique()->safeEmail());
+            $auteur->setLogin($faker->unique()->userName());
+
+            $manager->persist($auteur);
+            $auteurs[] = $auteur;
         }
 
         $resumes = [
@@ -49,7 +80,7 @@ class ArticleFixtures extends Fixture implements FixtureGroupInterface
             'Très bon article, vivement le prochain.'
         ];
 
-        for ($i = 0; $i < 10; ++$i) {
+        for ($i = 0; $i < 200; ++$i) {
 
             $article = new Article();
 
@@ -62,6 +93,7 @@ class ArticleFixtures extends Fixture implements FixtureGroupInterface
             );
 
             $article->setCategorie($faker->randomElement($categories));
+            $article->setAuteur($faker->randomElement($auteurs));
 
             $article->setPrix(
                 number_format(

@@ -14,6 +14,66 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 final class ArticleControllerTest extends WebTestCase
 {
     #[RunInSeparateProcess]
+    public function testArticlesTriesParTitreEtFiltresParPrix(): void
+    {
+        $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = 'sqlite:///:memory:';
+        $client = static::createClient();
+        $client->disableReboot();
+        $manager = static::getContainer()->get(EntityManagerInterface::class);
+        (new SchemaTool($manager))->createSchema([
+            $manager->getClassMetadata(Categorie::class),
+            $manager->getClassMetadata(Utilisateur::class),
+            $manager->getClassMetadata(Article::class),
+            $manager->getClassMetadata(Commentaire::class),
+        ]);
+
+        $categorie = (new Categorie())->setTitre('Formation');
+        $manager->persist($categorie);
+        foreach ([
+            ['Zulu', '10.01'],
+            ['Article à 10 euros', '10.00'],
+            ['Alpha', '20.00'],
+            ['Moins de 10 euros', '9.99'],
+        ] as [$titre, $prix]) {
+            $manager->persist((new Article())
+                ->setTitre($titre)
+                ->setCategorie($categorie)
+                ->setDatePublication(new \DateTimeImmutable())
+                ->setPrix($prix)
+                ->setResume('Résumé')
+                ->setImage('image.jpg')
+                ->setCommentaire('Commentaire'));
+        }
+        $manager->flush();
+
+        $client->request('GET', '/articles');
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            ['Alpha', 'Article à 10 euros', 'Moins de 10 euros', 'Zulu'],
+            $client->getCrawler()->filter('tbody tr td:first-child')
+                ->each(static fn ($cell) => trim($cell->text()))
+        );
+
+        $client->request('GET', '/articles/prix-superieur-10');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            ['Alpha', 'Zulu'],
+            $client->getCrawler()->filter('tbody tr td:first-child')
+                ->each(static fn ($cell) => trim($cell->text()))
+        );
+
+        foreach ($manager->getRepository(Article::class)->findBy(['titre' => ['Alpha', 'Zulu']]) as $article) {
+            $manager->remove($article);
+        }
+        $manager->flush();
+
+        $client->request('GET', '/articles/prix-superieur-10');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('tbody', 'Aucun article à afficher.');
+    }
+
+    #[RunInSeparateProcess]
     public function testAjouterUnCommentaire(): void
     {
         $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = 'sqlite:///:memory:';

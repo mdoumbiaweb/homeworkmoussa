@@ -10,7 +10,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-
 #[Route('/categories')]
 final class CategorieController extends AbstractController
 {
@@ -18,7 +17,7 @@ final class CategorieController extends AbstractController
     public function affichage(CategorieRepository $categorieRepository): Response
     {
         return $this->render('categorie/index.html.twig', [
-            'categories' => $categorieRepository->findAll(),
+            'categories' => $categorieRepository->findBy([], ['titre' => 'ASC']),
         ]);
     }
 

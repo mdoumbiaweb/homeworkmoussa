@@ -29,7 +29,17 @@ final class ArticleController extends AbstractController
     public function index(ArticleRepository $articleRepository): Response
     {
         return $this->render('article/index.html.twig', [
-            'articles' => $articleRepository->findAll(),
+            'articles' => $articleRepository->findBy([], ['titre' => 'ASC']),
+            'filtrerPrix' => false,
+        ]);
+    }
+
+    #[Route('/prix-superieur-10', name: 'article_prix_superieur_10', methods: ['GET'])]
+    public function articlesPrixSuperieur10(ArticleRepository $articleRepository): Response
+    {
+        return $this->render('article/index.html.twig', [
+            'articles' => $articleRepository->findBy([], ['titre' => 'ASC']),
+            'filtrerPrix' => true,
         ]);
     }
 

@@ -13,11 +13,16 @@
             Ajouter un article
         </a>
     </p>
+    <p>
+        <a href="{{ path('article_index') }}">Tous les articles (triés par titre)</a>
+        |
+        <a href="{{ path('article_prix_superieur_10') }}">Articles à plus de 10 € (triés par titre)</a>
+    </p>
     <p><a href="{{ path('categorie_affichage') }}">Gérer les catégories</a></p>
 
     {% if articles is empty %}
 
-        <p>Aucun article n'est enregistré pour le moment.</p>
+        <p>Aucun article à afficher.</p>
 
     {% else %}
 
@@ -39,7 +44,10 @@
             </thead>
 
             <tbody>
+                {% set articleAffiche = false %}
                 {% for article in articles %}
+                    {% if not filtrerPrix or article.prix > 10 %}
+                    {% set articleAffiche = true %}
                     <tr>
                         <td>{{ article.titre }}</td>
 
@@ -66,12 +74,18 @@
                             </a>
                         </td>
                     </tr>
+                    {% endif %}
                 {% endfor %}
+                {% if not articleAffiche %}
+                    <tr><td colspan="8">Aucun article à afficher.</td></tr>
+                {% endif %}
             </tbody>
         </table>
 
     {% endif %}
 
 </main>
+
+comment savoir la branch sur laquelle je suis?
 
 {% endblock %}
