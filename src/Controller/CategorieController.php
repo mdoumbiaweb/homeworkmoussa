@@ -17,7 +17,7 @@ final class CategorieController extends AbstractController
     public function affichage(CategorieRepository $categorieRepository): Response
     {
         return $this->render('categorie/index.html.twig', [
-            'categories' => $categorieRepository->findBy([], ['titre' => 'ASC']),
+            'categories' => $categorieRepository->findAllOrderedByTitle(),
         ]);
     }
 

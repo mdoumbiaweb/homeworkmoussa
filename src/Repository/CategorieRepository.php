@@ -16,6 +16,19 @@ class CategorieRepository extends ServiceEntityRepository
         parent::__construct($registry, Categorie::class);
     }
 
+    /**
+     * @return list<Categorie>
+     */
+    public function findAllOrderedByTitle(): array
+    {
+        return $this->findBy([], ['titre' => 'ASC']);
+    }
+
+    public function findFirst(): ?Categorie
+    {
+        return $this->findOneBy([], ['id' => 'ASC']);
+    }
+
 //    /**
 //     * @return Categorie[] Returns an array of Categorie objects
 //     */

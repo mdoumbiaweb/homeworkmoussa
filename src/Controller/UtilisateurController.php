@@ -17,11 +17,7 @@ final class UtilisateurController extends AbstractController
     #[Route('/utilisateur', name: 'app_utilisateur', methods: ['GET'])]
     public function index(UtilisateurRepository $utilisateurRepository): Response
     {
-        // Récupérer tous les utilisateurs
-        $utilisateurs = $utilisateurRepository->findBy([], [
-            'noms' => 'ASC',
-            'prenom' => 'ASC',
-        ]);
+        $utilisateurs = $utilisateurRepository->findAllOrderedByName();
 
         // Transmettre les utilisateurs à la vue Twig
         return $this->render('utilisateur/index.html.twig', [

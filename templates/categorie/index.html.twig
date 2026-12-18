@@ -15,6 +15,7 @@
                 <li>
                     {{ categorie.titre }}
                     {% if categorie.description %} — {{ categorie.description }}{% endif %}
+                    <a href="{{ path('article_par_categorie', {id: categorie.id}) }}">Voir les articles</a>
                     <a href="{{ path('categorie_editer', {id: categorie.id}) }}">Modifier</a>
                 </li>
             {% endfor %}

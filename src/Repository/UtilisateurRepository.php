@@ -16,6 +16,22 @@ class UtilisateurRepository extends ServiceEntityRepository
         parent::__construct($registry, Utilisateur::class);
     }
 
+    /**
+     * @return list<Utilisateur>
+     */
+    public function findAllOrderedByName(): array
+    {
+        return $this->findBy([], [
+            'noms' => 'ASC',
+            'prenom' => 'ASC',
+        ]);
+    }
+
+    public function findFirst(): ?Utilisateur
+    {
+        return $this->findOneBy([], ['id' => 'ASC']);
+    }
+
 //    /**
 //     * @return Utilisateur[] Returns an array of Utilisateur objects
 //     */

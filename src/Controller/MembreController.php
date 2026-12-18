@@ -35,7 +35,7 @@ final class MembreController extends AbstractController
 
         // Récupérer les membres et transmettre les données à Twig
         return $this->render('membre/index.html.twig', [
-            'membres' => $membreRepository->findAll(),
+            'membres' => $membreRepository->findAllMembers(),
             'propriete' => $propriete,
             'proprietes' => $proprietes,
         ]);

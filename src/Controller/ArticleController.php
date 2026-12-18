@@ -26,20 +26,49 @@ final class ArticleController extends AbstractController
 {
     // 1 - Afficher la liste des articles
     #[Route(name: 'article_index', methods: ['GET'])]
-    public function index(ArticleRepository $articleRepository): Response
+    public function index(Request $request, ArticleRepository $articleRepository): Response
     {
-        return $this->render('article/index.html.twig', [
-            'articles' => $articleRepository->findBy([], ['titre' => 'ASC']),
-            'filtrerPrix' => false,
-        ]);
+        return $this->afficherListe($request, $articleRepository, false);
     }
 
     #[Route('/prix-superieur-10', name: 'article_prix_superieur_10', methods: ['GET'])]
-    public function articlesPrixSuperieur10(ArticleRepository $articleRepository): Response
+    public function articlesPrixSuperieur10(Request $request, ArticleRepository $articleRepository): Response
     {
+        return $this->afficherListe($request, $articleRepository, true);
+    }
+
+    #[Route('/categorie/{id}', name: 'article_par_categorie', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function articlesParCategorie(
+        Categorie $categorie,
+        Request $request,
+        ArticleRepository $articleRepository
+    ): Response {
+        return $this->afficherListe($request, $articleRepository, false, $categorie);
+    }
+
+    private function afficherListe(
+        Request $request,
+        ArticleRepository $articleRepository,
+        bool $filtrerPrix,
+        ?Categorie $categorie = null
+    ): Response {
+        $parametres = $request->query->all();
+        $tri = $parametres['tri'] ?? 'categorie';
+        $ordre = $parametres['ordre'] ?? 'ASC';
+
+        if (!in_array($tri, ['titre', 'prix', 'datePublication', 'categorie', 'auteur', 'commentaires'], true) ||
+            !in_array($ordre, ['ASC', 'DESC'], true)) {
+            throw new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException('Paramètres de tri invalides.');
+        }
+
         return $this->render('article/index.html.twig', [
-            'articles' => $articleRepository->findBy([], ['titre' => 'ASC']),
-            'filtrerPrix' => true,
+            'articles' => $categorie
+                ? $articleRepository->findByCategorie($categorie, $tri, $ordre)
+                : $articleRepository->findSortedBy($tri, $ordre),
+            'filtrerPrix' => $filtrerPrix,
+            'tri' => $tri,
+            'ordre' => $ordre,
+            'categorie' => $categorie,
         ]);
     }
 
@@ -54,7 +83,7 @@ final class ArticleController extends AbstractController
         $article = new Article();
 
         // Récupérer un utilisateur existant dans la base de données
-        $auteur = $utilisateurRepository->findOneBy([]);
+        $auteur = $utilisateurRepository->findFirst();
 
         if (!$auteur) {
             throw $this->createNotFoundException(
@@ -62,7 +91,7 @@ final class ArticleController extends AbstractController
             );
         }
 
-        $categorie = $categorieRepository->findOneBy([]);
+        $categorie = $categorieRepository->findFirst();
 
         if (!$categorie) {
             throw $this->createNotFoundException(

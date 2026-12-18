@@ -1,12 +1,12 @@
 
 {% extends 'base.html.twig' %}
 
-{% block title %}Liste des articles{% endblock %}
+{% block title %}{% if categorie %}Articles de la catégorie {{ categorie.titre }}{% else %}Liste des articles{% endif %}{% endblock %}
 
 {% block body %}
 
 <main>
-    <h1>Liste des articles</h1>
+    <h1>{% if categorie %}Articles de la catégorie {{ categorie.titre }}{% else %}Liste des articles{% endif %}</h1>
 
     <p>
         <a href="{{ path('article_enregistrement2') }}">
@@ -14,9 +14,9 @@
         </a>
     </p>
     <p>
-        <a href="{{ path('article_index') }}">Tous les articles (triés par titre)</a>
+        <a href="{{ path('article_index', {tri: tri, ordre: ordre}) }}">Tous les articles</a>
         |
-        <a href="{{ path('article_prix_superieur_10') }}">Articles à plus de 10 € (triés par titre)</a>
+        <a href="{{ path('article_prix_superieur_10', {tri: tri, ordre: ordre}) }}">Articles à plus de 10 €</a>
     </p>
     <p><a href="{{ path('categorie_affichage') }}">Gérer les catégories</a></p>
 
@@ -31,13 +31,37 @@
 
             <thead>
                 <tr>
-                    <th>Titre</th>
-                    <th>Date de publication</th>
-                    <th>Catégorie</th>
-                    <th>Auteur</th>
-                    <th>Prix</th>
+                    <th scope="col"{% if tri == 'titre' %} aria-sort="{{ ordre == 'ASC' ? 'ascending' : 'descending' }}"{% endif %}>
+                        {% set prochainOrdre = tri == 'titre' and ordre == 'ASC' ? 'DESC' : 'ASC' %}
+                        <a href="{{ path(categorie ? 'article_par_categorie' : (filtrerPrix ? 'article_prix_superieur_10' : 'article_index'), categorie ? {id: categorie.id, tri: 'titre', ordre: prochainOrdre} : {tri: 'titre', ordre: prochainOrdre}) }}"
+                           aria-label="Trier par titre, {{ prochainOrdre == 'ASC' ? 'de A à Z' : 'de Z à A' }}">Titre</a>
+                    </th>
+                    <th scope="col"{% if tri == 'datePublication' %} aria-sort="{{ ordre == 'ASC' ? 'ascending' : 'descending' }}"{% endif %}>
+                        {% set prochainOrdre = tri == 'datePublication' and ordre == 'ASC' ? 'DESC' : 'ASC' %}
+                        <a href="{{ path(categorie ? 'article_par_categorie' : (filtrerPrix ? 'article_prix_superieur_10' : 'article_index'), categorie ? {id: categorie.id, tri: 'datePublication', ordre: prochainOrdre} : {tri: 'datePublication', ordre: prochainOrdre}) }}"
+                           aria-label="Trier par date de publication, {{ prochainOrdre == 'ASC' ? 'de la plus ancienne à la plus récente' : 'de la plus récente à la plus ancienne' }}">Date de publication</a>
+                    </th>
+                    <th scope="col"{% if tri == 'categorie' %} aria-sort="{{ ordre == 'ASC' ? 'ascending' : 'descending' }}"{% endif %}>
+                        {% set prochainOrdre = tri == 'categorie' and ordre == 'ASC' ? 'DESC' : 'ASC' %}
+                        <a href="{{ path(categorie ? 'article_par_categorie' : (filtrerPrix ? 'article_prix_superieur_10' : 'article_index'), categorie ? {id: categorie.id, tri: 'categorie', ordre: prochainOrdre} : {tri: 'categorie', ordre: prochainOrdre}) }}"
+                           aria-label="Trier par catégorie, {{ prochainOrdre == 'ASC' ? 'A à Z' : 'Z à A' }}">Catégorie</a>
+                    </th>
+                    <th scope="col"{% if tri == 'auteur' %} aria-sort="{{ ordre == 'ASC' ? 'ascending' : 'descending' }}"{% endif %}>
+                        {% set prochainOrdre = tri == 'auteur' and ordre == 'ASC' ? 'DESC' : 'ASC' %}
+                        <a href="{{ path(categorie ? 'article_par_categorie' : (filtrerPrix ? 'article_prix_superieur_10' : 'article_index'), categorie ? {id: categorie.id, tri: 'auteur', ordre: prochainOrdre} : {tri: 'auteur', ordre: prochainOrdre}) }}"
+                           aria-label="Trier par auteur, {{ prochainOrdre == 'ASC' ? 'A à Z' : 'Z à A' }}">Auteur</a>
+                    </th>
+                    <th scope="col"{% if tri == 'prix' %} aria-sort="{{ ordre == 'ASC' ? 'ascending' : 'descending' }}"{% endif %}>
+                        {% set prochainOrdre = tri == 'prix' and ordre == 'ASC' ? 'DESC' : 'ASC' %}
+                        <a href="{{ path(categorie ? 'article_par_categorie' : (filtrerPrix ? 'article_prix_superieur_10' : 'article_index'), categorie ? {id: categorie.id, tri: 'prix', ordre: prochainOrdre} : {tri: 'prix', ordre: prochainOrdre}) }}"
+                           aria-label="Trier par prix, {{ prochainOrdre == 'ASC' ? 'du moins cher au plus cher' : 'du plus cher au moins cher' }}">Prix</a>
+                    </th>
                     <th>Résumé</th>
-                    <th>Nombre de commentaires</th>
+                    <th scope="col"{% if tri == 'commentaires' %} aria-sort="{{ ordre == 'ASC' ? 'ascending' : 'descending' }}"{% endif %}>
+                        {% set prochainOrdre = tri == 'commentaires' and ordre == 'ASC' ? 'DESC' : 'ASC' %}
+                        <a href="{{ path(categorie ? 'article_par_categorie' : (filtrerPrix ? 'article_prix_superieur_10' : 'article_index'), categorie ? {id: categorie.id, tri: 'commentaires', ordre: prochainOrdre} : {tri: 'commentaires', ordre: prochainOrdre}) }}"
+                           aria-label="Trier par nombre de commentaires, {{ prochainOrdre == 'ASC' ? 'du moins commenté au plus commenté' : 'du plus commenté au moins commenté' }}">Nombre de commentaires</a>
+                    </th>
 
                     <th>Détail</th>
                 </tr>
@@ -45,7 +69,8 @@
 
             <tbody>
                 {% set articleAffiche = false %}
-                {% for article in articles %}
+                {% for ligne in articles %}
+                    {% set article = ligne.article %}
                     {% if not filtrerPrix or article.prix > 10 %}
                     {% set articleAffiche = true %}
                     <tr>
@@ -67,7 +92,7 @@
 
                         <td>{{ article.resume }}</td>
 
-<td>{{ article.commentaires|length }}</td>
+                        <td>{{ ligne.nombreCommentaires }}</td>
                         <td>
                             <a href="{{ path('article_affichage', {id: article.id}) }}">
                                 Voir l'article
